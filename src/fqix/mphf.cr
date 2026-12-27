@@ -113,7 +113,7 @@ module Fqix
     end
 
     def size : UInt64
-      placed = @bits.sum { |words| words.sum(&.popcount) }.to_u64
+      placed = @bits.sum(&.sum(&.popcount)).to_u64
       placed + @fallback.size.to_u64
     end
 
@@ -151,7 +151,7 @@ module Fqix
         level += 1
       end
 
-      next_value = @bits.sum { |level_words| level_words.sum(&.popcount) }.to_u64
+      next_value = @bits.sum(&.sum(&.popcount)).to_u64
       level_keys.each do |key|
         @fallback[key] = next_value
         next_value += 1

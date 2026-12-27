@@ -66,8 +66,16 @@ $(BUILD_STAMP): | $(BUILD_DIR)
 $(BIN_DIR)/fqix: $(BUILD_STAMP) shard.yml $(shell find src -type f) | $(BIN_DIR)
 	$(CRYSTAL) build $(CRYSTAL_BUILD_FLAGS) $(CPU_FLAGS) src/cli.cr -o $@ --link-flags "$(LDFLAGS)"
 
+ifeq ($(AMEBA),./bin/ameba)
+test: $(AMEBA)
+
+$(AMEBA): shard.yml
+	$(SHARDS) install
+	mkdir -p $(@D)
+	$(CRYSTAL) build lib/ameba/src/cli.cr -o $@
+endif
+
 test: | $(BUILD_DIR)
-	@test -x "$(AMEBA)" || $(SHARDS) install
 	@trap 'rm -f "$(SPEC_ZRAN_OBJECT)"' EXIT; \
 	$(CC) $(SPEC_CFLAGS) $(SPEC_CPU_FLAGS) -c spec/support/zran.c -o "$(SPEC_ZRAN_OBJECT)"; \
 	$(CRYSTAL) spec --link-flags "$(SPEC_ZRAN_LINK_OBJECT) $(LDFLAGS)"
